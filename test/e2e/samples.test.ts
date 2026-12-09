@@ -9,6 +9,17 @@ suite('Samples handbook', () => {
   const ws = (): vscode.Uri => vscode.workspace.workspaceFolders![0].uri;
   const open = (rel: string): Thenable<vscode.TextDocument> =>
     vscode.workspace.openTextDocument(vscode.Uri.joinPath(ws(), ...rel.split('/')));
+  // This extension's links span the whole `[[...]]` / `![[...]]`. VSCode's built-in Markdown
+  // language server also contributes links (for `[text](url)`), but it starts asynchronously and
+  // resolves their targets lazily, so whether they are returned, and with a target, depends on
+  // timing. Assert only on the wiki-links this extension provides.
+  const wikiLinks = async (doc: vscode.TextDocument): Promise<vscode.DocumentLink[]> => {
+    const links = await vscode.commands.executeCommand<vscode.DocumentLink[]>(
+      'vscode.executeLinkProvider',
+      doc.uri,
+    );
+    return links.filter((l) => /^!?\[\[/.test(doc.getText(l.range)));
+  };
 
   // Only the links the handbook deliberately breaks may produce diagnostics.
   const expectedDiagnostics: Record<string, string[]> = {
@@ -50,10 +61,7 @@ suite('Samples handbook', () => {
     for (const file of files) {
       const doc = await vscode.workspace.openTextDocument(file);
       const rel = vscode.workspace.asRelativePath(doc.uri);
-      const links = await vscode.commands.executeCommand<vscode.DocumentLink[]>(
-        'vscode.executeLinkProvider',
-        doc.uri,
-      );
+      const links = await wikiLinks(doc);
       assert.ok(links.length > 0, `${rel}: expected at least one wiki-link`);
       for (const link of links) {
         assert.ok(link.target, `${rel}: link without target at ${doc.getText(link.range)}`);
@@ -74,10 +82,7 @@ suite('Samples handbook', () => {
 
   test('every link and embed on the embeds page has a target, and the image is one of them', async () => {
     const doc = await open('guide/embeds.md');
-    const links = await vscode.commands.executeCommand<vscode.DocumentLink[]>(
-      'vscode.executeLinkProvider',
-      doc.uri,
-    );
+    const links = await wikiLinks(doc);
     assert.ok(links.length >= 6, `expected the demo links, got ${links.length}`);
     assert.ok(
       links.every((l) => l.target),
@@ -108,10 +113,7 @@ suite('Samples handbook', () => {
 
   test('a same-file block link on the block-ids page jumps to the block', async () => {
     const doc = await open('guide/block-ids.md');
-    const links = await vscode.commands.executeCommand<vscode.DocumentLink[]>(
-      'vscode.executeLinkProvider',
-      doc.uri,
-    );
+    const links = await wikiLinks(doc);
     const self = links.filter((l) => l.target?.fsPath === doc.uri.fsPath);
     assert.ok(self.length >= 3, `expected the same-file block links, got ${self.length}`);
     assert.ok(
