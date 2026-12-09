@@ -41,7 +41,7 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "compile:tests": "tsc -p ./",
+    "compile:tests": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\" && tsc -p ./",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src test",
