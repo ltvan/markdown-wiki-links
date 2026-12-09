@@ -32,4 +32,21 @@ suite('Excluded vendor folders', () => {
       `excluded file leaked into completions: ${labels.join(', ')}`,
     );
   });
+
+  test('completion does not suggest files inside a Python virtualenv', async () => {
+    const uri = vscode.Uri.joinPath(ws(), 'index.md');
+    const doc = await vscode.workspace.openTextDocument(uri);
+    const offset = doc.getText().lastIndexOf('[[') + 2;
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      'vscode.executeCompletionItemProvider',
+      uri,
+      doc.positionAt(offset),
+      '[',
+    );
+    const labels = list.items.map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
+    assert.ok(
+      !labels.includes('LICENSE'),
+      `.venv file leaked into completions: ${labels.join(', ')}`,
+    );
+  });
 });

@@ -9,22 +9,13 @@ import {
   isContained,
   makeIndexEntry,
 } from '../core/resolver/resolveTarget';
-import { isExcludedPath, buildExcludeGlob } from '../core/pathFilter';
+import { isExcludedPath, buildExcludeGlob, DEFAULT_EXCLUDED_FOLDERS } from '../core/pathFilter';
 
 const GLOB = '**/*.{md,markdown,png,jpg,jpeg,gif,webp,svg}';
 // The same extension set as GLOB. add() must enforce it directly: rename events are not
 // filtered by the watcher glob, so without this a renamed folder (or a .md renamed to .txt)
 // would be inserted into the index as a link target.
 const INDEXABLE_RE = /\.(md|markdown|png|jpe?g|gif|webp|svg)$/i;
-
-const DEFAULT_EXCLUDED_FOLDERS = [
-  '.git',
-  'node_modules',
-  '.hg',
-  '.svn',
-  '.bzr',
-  'bower_components',
-];
 
 // Soft cap on indexed files. Each entry is three short strings plus object/Map overhead —
 // roughly 350-450 bytes — so the 50,000 default costs on the order of 20 MB of heap.
@@ -146,5 +137,5 @@ export function excludedFolders(): string[] {
   const configured = vscode.workspace
     .getConfiguration('wikiLinks')
     .get<string[]>('index.excludeFolders');
-  return Array.isArray(configured) ? configured : DEFAULT_EXCLUDED_FOLDERS;
+  return Array.isArray(configured) ? configured : [...DEFAULT_EXCLUDED_FOLDERS];
 }

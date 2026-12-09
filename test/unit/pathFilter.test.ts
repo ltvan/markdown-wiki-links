@@ -1,6 +1,17 @@
 import * as assert from 'assert';
+import * as fs from 'fs';
+import * as path from 'path';
 
-import { isExcludedPath, buildExcludeGlob } from '../../src/core/pathFilter';
+import {
+  isExcludedPath,
+  buildExcludeGlob,
+  DEFAULT_EXCLUDED_FOLDERS,
+} from '../../src/core/pathFilter';
+
+// The manifest default is what users get; the code fallback must never drift from it.
+const manifestDefault: string[] = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../package.json'), 'utf8'),
+).contributes.configuration.properties['wikiLinks.index.excludeFolders'].default;
 
 suite('pathFilter', () => {
   suite('isExcludedPath', () => {
@@ -22,6 +33,18 @@ suite('pathFilter', () => {
     });
     test('empty exclude list excludes nothing', () => {
       assert.strictEqual(isExcludedPath('node_modules/page.md', []), false);
+    });
+  });
+
+  suite('DEFAULT_EXCLUDED_FOLDERS', () => {
+    test('matches the package.json default', () => {
+      assert.deepStrictEqual([...DEFAULT_EXCLUDED_FOLDERS], manifestDefault);
+    });
+    test('excludes Python virtualenvs and bytecode caches', () => {
+      // Packages in a venv ship LICENSE.md/README.md files that otherwise flood completion.
+      for (const f of ['.venv', 'venv', '__pycache__']) {
+        assert.ok(DEFAULT_EXCLUDED_FOLDERS.includes(f), `${f} missing from defaults`);
+      }
     });
   });
 
