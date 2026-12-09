@@ -56,6 +56,18 @@ suite('rewriteWikiRefs (logic paths)', () => {
     assert.strictEqual(applyReplacements(src, edits), '[[new|Display]]');
   });
 
+  test('keeps an escaped pipe escaped, so a link in a table cell stays in its cell', () => {
+    const src = '| [[old#H\\|Display]] | ![[old\\|100]] |';
+    const s = snap(['/root/old.md']);
+    const edits = rewriteWikiRefs(
+      src,
+      np('/root/home.md'),
+      [pair('/root/old.md', '/root/new.md')],
+      s,
+    );
+    assert.strictEqual(applyReplacements(src, edits), '| [[new#H\\|Display]] | ![[new\\|100]] |');
+  });
+
   test('preserves fragment on links', () => {
     const src = '[[old#H]]';
     const s = snap(['/root/old.md']);

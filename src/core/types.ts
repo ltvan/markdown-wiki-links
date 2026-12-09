@@ -1,9 +1,14 @@
+import type { PipeSeparator } from './parser/escapedPipe';
+
 export type ParsedRef = {
   kind: 'link' | 'embed';
   target: string;
   fragment?: string;
   display?: string;
   sizeHint?: string;
+  // The separator before display/sizeHint as written: `\|` inside a table cell. Absent when
+  // there is no separator; rewriting keeps it so the link stays in its cell.
+  pipe?: PipeSeparator;
   range: { start: number; end: number };
 };
 

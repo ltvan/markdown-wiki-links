@@ -185,6 +185,55 @@ suite('wikiPlugin — links', () => {
     assert.ok(out.includes('[[ghost#Heading|Shown]]'), `expected the source text verbatim: ${out}`);
     assert.ok(!/<a /.test(out), `should not be a link: ${out}`);
   });
+  test('[[foo\\|Label]] in a table cell links to foo with the label, in its own cell', () => {
+    const seen: string[] = [];
+    const res = resolver({
+      resolveLink: (_f, target) => {
+        seen.push(target);
+        return `${target}.md`;
+      },
+    });
+    const out = mk(res).render('| Note | C |\n| - | - |\n| [[foo\\|Label]] | x |');
+    assert.deepStrictEqual(seen, ['foo']);
+    assert.ok(/<td><a [^>]*href="foo\.md"[^>]*>Label<\/a><\/td>/.test(out), `got: ${out}`);
+  });
+  test('[[foo#H\\|Label]] in a table cell passes the clean fragment to the resolver', () => {
+    const seen: (string | undefined)[] = [];
+    const res = resolver({
+      resolveLink: (_f, target, fragment) => {
+        seen.push(fragment);
+        return `${target}.md`;
+      },
+    });
+    const out = mk(res).render('| Note |\n| - |\n| [[foo#H\\|Label]] |');
+    assert.deepStrictEqual(seen, ['H']);
+    assert.ok(/href="foo\.md"[^>]*>Label<\/a>/.test(out), `got: ${out}`);
+  });
+  test('unresolved [[ghost\\|L]] in a table cell keeps its original text in one cell', () => {
+    const out = mk(resolver()).render('| Note | C |\n| - | - |\n| [[ghost\\|L]] | x |');
+    assert.ok(out.includes('<td>[[ghost\\|L]]</td>'), `got: ${out}`);
+  });
+  test('![[img\\|100]] in a table cell embeds the image at that width', () => {
+    const res = resolver({
+      resolveEmbed: (_f, key, size) =>
+        key === 'diagram.png' && size === '100'
+          ? { kind: 'image', src: 'media/diagram.png' }
+          : null,
+    });
+    const out = mk(res).render('| Pic |\n| - |\n| ![[diagram.png\\|100]] |');
+    assert.ok(/<img\s[^>]*width="100"/.test(out), `got: ${out}`);
+  });
+  test('![[\\|100]] has no target and is not embedded', () => {
+    const keys: string[] = [];
+    const res = resolver({
+      resolveEmbed: (_f, key) => {
+        keys.push(key);
+        return null;
+      },
+    });
+    mk(res).render('![[\\|100]]');
+    assert.deepStrictEqual(keys, []);
+  });
   test('embeds are not also rewritten as links', () => {
     const out = mk(resolver()).render('![[note]]');
     assert.ok(out.includes('Note body.'));

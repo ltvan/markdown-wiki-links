@@ -3,6 +3,7 @@ import type MarkdownIt from 'markdown-it';
 import { splitFrontmatter } from '../core/frontmatter';
 import { buildFenceMask, isMasked, FenceMask } from '../core/fenceMask';
 import { lineForFragment } from '../core/blocks/sectionSlice';
+import { unescapePipe } from '../core/parser/escapedPipe';
 
 import { previewHeadingAnchors } from './headingAnchors';
 
@@ -139,8 +140,11 @@ function expandEmbeds(
       isMasked(mask, offset) ? _full : '> ⚠️ Embed depth exceeded',
     );
   }
-  return src.replace(EMBED_RE, (_full, target, fragment, sizeHint, offset: number) => {
+  return src.replace(EMBED_RE, (_full, rawTarget, rawFragment, sizeHint, offset: number) => {
     if (isMasked(mask, offset)) return _full;
+    // `![[img.png\\|100]]` in a table cell: the escape's backslash is not part of the target.
+    const { target, fragment } = unescapePipe(rawTarget, rawFragment, sizeHint !== undefined);
+    if (target.trim() === '') return _full; // `![[\\|100]]` has no target — leave it as text
     const key = fragment ? `${target}#${fragment}` : target;
     const r = resolver.resolveEmbed(fromFsPath, key, sizeHint);
     if (!r) return `*Unresolved embed: ${mdEscape(target)}*`;
@@ -176,10 +180,12 @@ function rewriteLinks(
     ownAnchors ??= anchorsOf(src);
     return ownAnchors.get(line);
   };
-  return src.replace(LINK_RE, (full: string, target, fragment, display, offset: number) => {
+  return src.replace(LINK_RE, (full: string, rawTarget, rawFragment, display, offset: number) => {
     if (isMasked(mask, offset)) return full;
-    const t = (target as string).trim();
-    const frag = (fragment as string | undefined)?.trim();
+    // `[[note\\|Label]]` in a table cell: the escape's backslash is not part of the target.
+    const { target, fragment } = unescapePipe(rawTarget, rawFragment, display !== undefined);
+    const t = target.trim();
+    const frag = fragment?.trim();
     const label = (display as string | undefined)?.trim() ?? labelFor(t, frag);
     const own = t === '' && frag && !frag.startsWith('^') ? ownAnchor(frag) : undefined;
     const href = own ? `#${own}` : resolver.resolveLink(fromFsPath, t, frag, anchorsOf);

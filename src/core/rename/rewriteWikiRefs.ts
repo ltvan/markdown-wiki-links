@@ -117,7 +117,9 @@ function rebuildWiki(r: ParsedRef, newTarget: string): string {
   const prefix = r.kind === 'embed' ? '![[' : '[[';
   let body = newTarget;
   if (r.fragment) body += '#' + r.fragment;
-  if (r.kind === 'link' && r.display) body += '|' + r.display;
-  if (r.kind === 'embed' && r.sizeHint) body += '|' + r.sizeHint;
+  // Keep the separator as written: `\\|` inside a table cell, or the pipe would split the cell.
+  const pipe = r.pipe ?? '|';
+  if (r.kind === 'link' && r.display) body += pipe + r.display;
+  if (r.kind === 'embed' && r.sizeHint) body += pipe + r.sizeHint;
   return prefix + body + ']]';
 }

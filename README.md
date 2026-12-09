@@ -22,6 +22,10 @@ A paired `[...]` inside a heading or display text is plain text, as in regular M
 unpaired or nested brackets cannot appear; autocomplete inserts such headings as their slug
 (`## Options | Flags` → `[[file name#options--flags]]`), which resolves like any heading link.
 
+Inside a Markdown table, write the `|` as `\|` so it does not end the cell, as in Obsidian:
+`| [[file name\|Display Text]] |`, `| [[file name#Heading\|Display Text]] |`,
+`| ![[image.png\|300]] |`. The escaped form works everywhere, and renames keep it escaped.
+
 A heading may carry footnote references; link to it without them. `## Setup[^1]` is reached as
 `[[file name#Setup]]` and autocomplete offers `Setup`. Preview navigation lands on the heading
 whether or not a footnote extension (such as `bierner.markdown-footnotes`) is installed — the

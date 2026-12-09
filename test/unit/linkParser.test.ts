@@ -28,6 +28,21 @@ suite('linkParser (contract)', () => {
     const [r] = parseLinks(src);
     assert.strictEqual(src.slice(r.range.start, r.range.end), '[[alpha|Bravo]]');
   });
+  test('an escaped pipe (as written inside a table) separates the display text', () => {
+    const [r] = parseLinks('| [[b\\|Label B]] | x |');
+    assert.strictEqual(r.target, 'b');
+    assert.strictEqual(r.display, 'Label B');
+    assert.strictEqual(r.pipe, '\\|');
+  });
+  test('an escaped pipe after a heading fragment leaves the fragment clean', () => {
+    const [r] = parseLinks('[[b#Heading\\|L]]');
+    assert.strictEqual(r.target, 'b');
+    assert.strictEqual(r.fragment, 'Heading');
+    assert.strictEqual(r.display, 'L');
+  });
+  test('a plain pipe is reported as the separator', () => {
+    assert.strictEqual(parseLinks('[[b|L]]')[0].pipe, '|');
+  });
   test('a paired [..] inside a fragment is plain text, like regular Markdown link text', () => {
     const [ref] = parseLinks('[[note#Edge cases [brackets]]]');
     assert.strictEqual(ref.target, 'note');

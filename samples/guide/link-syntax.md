@@ -68,6 +68,16 @@ Fragments and display text combine freely:
 > [[glossary#Embed|What "embed" means]] · [[glossary#^one-sentence|the one-sentence rule]] ·
 > [[#1. Link to a file|start over]]
 
+## Links in tables
+
+Inside a table, a bare `|` ends the cell, so write it as `\|` — the same rule Obsidian uses. The
+link still resolves, shows its display text, and keeps the escape when the target is renamed:
+
+| Term                              | Where to read more               |
+| --------------------------------- | -------------------------------- |
+| [[glossary#Embed\|Embed]]         | [[embeds\|Embeds guide]]         |
+| [[glossary#Wiki-link\|Wiki-link]] | [[glossary\|The whole glossary]] |
+
 ## Where links are ignored
 
 Anything inside backticks or a fenced code block is left alone — no coloring, no completion, no
