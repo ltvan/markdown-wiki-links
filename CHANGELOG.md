@@ -5,6 +5,17 @@ All notable changes to this extension are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-09
+
+### Fixed
+
+- Wiki-links with an escaped pipe, as written inside a Markdown table cell
+  (`| [[note\|Label]] |`, `| [[note#Heading\|Label]] |`,
+  `| ![[image.png\|300]] |`), now resolve in the editor and in the preview
+  instead of being reported as unresolved. Renaming the target keeps the `\|`,
+  so the link stays in its cell.
+  ([#2](https://github.com/ltvan/markdown-wiki-links/issues/2))
+
 ## [1.2.0] - 2026-08-31
 
 ### Added
@@ -162,6 +173,7 @@ between Markdown files.
 - Renamed-to filenames containing `[` `]` `|` `#` or newlines are refused
   (they would break `[[...]]` syntax).
 
+[1.2.1]: https://github.com/ltvan/markdown-wiki-links/releases/tag/v1.2.1
 [1.2.0]: https://github.com/ltvan/markdown-wiki-links/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ltvan/markdown-wiki-links/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ltvan/markdown-wiki-links/releases/tag/v1.0.1
